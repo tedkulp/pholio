@@ -6,6 +6,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 - In Insert mode, `tab` indents a list item (bullet, numbered or Task) by one level and `shift+tab` outdents it, by the same rule as `>>` and `<<`, wherever the cursor is on the line. The cursor stays on its character, and numbers don't change. On other lines `tab` still inserts a tab and `shift+tab` does nothing.
+- `ctrl+t` in insert mode toggles a checkbox on the line: it adds an empty checkbox after the indent and bullet or number (`foo` becomes `- [ ] foo`, `1. foo` becomes `1. [ ] foo`), or removes the checkbox whatever its status, keeping the bullet. The cursor stays on the same text, and `u` and `.` treat the toggle as part of the insert.
 
 ## [0.7.0] - 2026-10-20
 

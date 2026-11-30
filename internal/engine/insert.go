@@ -60,6 +60,8 @@ func (e *Engine) insertKey(k string) {
 		if p, ok := e.next(e.Cur); ok {
 			e.del(e.Cur, p)
 		}
+	case "ctrl+t":
+		e.toggleTask()
 	case "ctrl+w":
 		p := e.Cur
 		back := func() int { return class(runeAt(line, prevG(line, p.Col)), false) }

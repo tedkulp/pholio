@@ -32,6 +32,7 @@ func (m Model) WithSession(s config.Session) Model {
 	m.appearance.configured = s.Config.Theme
 	m.wrap, m.conceal = s.Config.Wrap, s.Config.Conceal
 	m.noMouse = !s.Config.Mouse
+	m.auto.on = s.Config.Autosave
 	m.vault = s.Target.Vault
 	m.followTemplates()
 	m.ed = m.newEditor(m.ed.Engine())
@@ -93,6 +94,7 @@ func (m Model) reload() Model {
 		m.followTemplates()
 		m.wrap, m.conceal = cfg.Wrap, cfg.Conceal
 		m.noMouse = !cfg.Mouse
+		m.auto.on = cfg.Autosave
 		m.ed = m.ed.SetWrap(cfg.Wrap).SetConceal(cfg.Conceal)
 		if cfg.Theme != m.appearance.configured {
 			name, m.appearance.configured = cfg.Theme, cfg.Theme

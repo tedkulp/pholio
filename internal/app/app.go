@@ -88,6 +88,8 @@ type Model struct {
 	recent   []string    // Notes opened this session, newest first (find.go)
 	complete *completion // the [[ popup (complete.go)
 	feeds    *feeds      // the calendars' Meetings (meetings.go)
+
+	auto autosaver // auto-save's state (autosave.go)
 }
 
 // New opens the Note at path. A missing file opens as an empty buffer, and
@@ -113,6 +115,7 @@ func New(deps Deps, path string) (Model, error) {
 	m.file = file
 	m.ed = m.newEditor(e)
 	m.indexedVer = e.Buf.Version()
+	m.auto = autosaver{on: config.Default().Autosave, ver: e.Buf.Version()}
 	m.recent = remember(m.recent, path)
 	m.side = sidebar.New(deps.FS, m.vault).Reveal(path)
 	return m.relayout(), nil
@@ -208,8 +211,11 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if msg.gen == m.syncGen {
 			m = m.syncIndex()
 		}
+	case autosaveMsg:
+		m = m.autosaveTick(msg)
 	}
-	return m.relayout(), cmd
+	m, save := m.autosave()
+	return m.relayout(), tea.Batch(cmd, save)
 }
 
 // key routes one key press: the prompt, app keys, the palette, the

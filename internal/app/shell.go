@@ -1,6 +1,7 @@
 package app
 
 import (
+	"errors"
 	"fmt"
 
 	tea "charm.land/bubbletea/v2"
@@ -161,12 +162,24 @@ func (m Model) requestQuit() (Model, tea.Cmd) {
 // or its file was deleted on disk.
 func (m Model) unsaved() bool { return m.ed.Engine().Dirty || m.file.deleted }
 
-// unlessDirty runs then now when the buffer is saved. Otherwise it asks
-// question (with %s for the Note): y saves and runs then, n runs then
-// without saving, esc cancels.
+// unlessDirty runs then now when the buffer is saved. With auto-save on,
+// a dirty buffer that may be saved is saved first (and a blank new Note
+// left unwritten) without asking. Otherwise it asks question (with %s for
+// the Note): y saves and runs then, n runs then without saving, esc
+// cancels.
 func (m Model) unlessDirty(question string, then func(Model) (Model, tea.Cmd)) (Model, tea.Cmd) {
 	e := m.ed.Engine()
 	if !m.unsaved() {
+		return then(m)
+	}
+	switch {
+	case m.canAutosave():
+		m, ok := m.save()
+		if !ok {
+			return m, nil
+		}
+		return then(m)
+	case m.auto.on && m.blankNew(): // nothing to lose, and nothing to create
 		return then(m)
 	}
 	return m.ask(fmt.Sprintf(question, m.rel(e.Path)), map[string]func(Model) (Model, tea.Cmd){
@@ -187,7 +200,11 @@ func (m Model) save() (Model, bool) {
 	e := m.ed.Engine()
 	if err := m.file.WriteFile(m.path(), []byte(e.Buf.String())); err != nil {
 		m.file.refused = false
-		return m.say("saving "+m.rel(m.path())+": "+err.Error()+" (:e! to reload, :w to overwrite)", true), false
+		msg := "saving " + m.rel(m.path()) + ": " + err.Error()
+		if errors.Is(err, errChangedOnDisk) {
+			msg += " (:e! to reload, :w to overwrite)"
+		}
+		return m.say(msg, true), false
 	}
 	e.MarkSaved()
 	return m, true

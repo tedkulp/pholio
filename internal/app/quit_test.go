@@ -25,7 +25,7 @@ func TestCtrlQQuitsFromAMessageLinePrompt(t *testing.T) {
 }
 
 func TestCtrlQAtAPromptStillAsksAboutUnsavedChanges(t *testing.T) {
-	m := ex(typeKeys(shell(t, shellVault(), "/vault/a.md"), "x"), "delete")
+	m := ex(typeKeys(shell(t, shellVault(), "/vault/a.md").WithoutAutosave(), "x"), "delete")
 
 	next, cmd := m.Update(ctrlQ)
 
@@ -109,7 +109,7 @@ func TestSpcQQuits(t *testing.T) {
 }
 
 func TestSpcQAsksAboutUnsavedChanges(t *testing.T) {
-	m := keys(typeKeys(shell(t, shellVault(), "/vault/a.md"), "x"), space)
+	m := keys(typeKeys(shell(t, shellVault(), "/vault/a.md").WithoutAutosave(), "x"), space)
 
 	next, cmd := m.Update(tea.KeyPressMsg{Code: 'q', Text: "q"})
 

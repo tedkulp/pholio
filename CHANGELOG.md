@@ -4,6 +4,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- Auto-save, on by default. Leaving insert mode saves the open Note, and any other change (`dd`, `p`, `u`, a Task Editor save) saves it once the buffer has been idle for a second. Switching Notes or quitting saves without asking. Auto-save is silent, never writes over a Note changed or deleted outside pholio (the warning stays, and only `:w` overwrites), and creates a new Note's file only once it has text. Set `autosave = false` in the user config to save only on `:w`, as before.
+
 ## [0.7.0] - 2026-10-20
 
 ### Added

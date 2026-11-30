@@ -165,6 +165,7 @@ func TestMovingANoteBetweenFoldersRewritesItsOwnRelativeLinks(t *testing.T) {
 
 func TestRenameFromTheSidebarEditsTheOpenDirtyBufferNotItsFile(t *testing.T) {
 	m, v, _ := opsVault(t, "index.md")
+	m = m.WithoutAutosave()
 	m = press(typeKeys(m, "Go[[alpha]] again"), esc)
 	onDisk := v.read(t, "index.md")
 

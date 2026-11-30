@@ -72,7 +72,7 @@ vault = "~/notes"
 
 ## Keys
 
-The editor is vim: counts, motions, `d`/`c`/`y`, `>`/`<` (one tab per level), text objects (including markdown `i*` and `i_`), visual modes (including `ctrl+v` blocks), undo/redo, `.`, `/` search, and `:w :q :wq :q! :e :e!`. There are no macros or `:s`.
+The editor is vim: counts, motions, `d`/`c`/`y`, `>`/`<` (one tab per level), text objects (including markdown `i*` and `i_`), visual modes (including `ctrl+v` blocks), undo/redo, `.`, `/` search, and `:w :q :wq :q! :e :e!`. There are no macros or `:s`. The open Note is auto-saved (see `autosave` under [Configuration](#configuration)), so `:w` is rarely needed.
 
 | Key | Action | Command |
 |---|---|---|
@@ -170,6 +170,7 @@ Every key has a default, so no config file is needed. pholio never writes to the
 | `wrap` | `true` | soft word-wrap; `false` scrolls sideways |
 | `conceal` | `true` | hide `[[ ]]`, `**`, `~~`, backticks and link URLs off the cursor line |
 | `open_daily_on_startup` | `true` | |
+| `autosave` | `true` | save the open Note on leaving insert mode, and after other edits once idle for a second; never over a Note changed or deleted outside pholio. `false` saves only on `:w` |
 | `[[calendars]]` | | ICS feeds of Meetings: `name`, `url` and optional `color` (see [Meetings](#meetings)) |
 
 **Vault config**, `<vault>/.pholio/config.toml` (these keys can also go in the user config; the Vault file wins):
@@ -209,7 +210,7 @@ mode_normal = { fg = "bg", bg = "accent", bold = true }
 
 ## Working with other tools
 
-pholio watches the Vault, so edits from Obsidian, Syncthing or `git pull` show up live. An unmodified buffer reloads silently. If you have unsaved changes, pholio warns you, and `:w` asks before overwriting. Syncthing `*.sync-conflict-*` files show in the sidebar but are left out of Tasks and Link resolution.
+pholio watches the Vault, so edits from Obsidian, Syncthing or `git pull` show up live. An unmodified buffer reloads silently. If you have unsaved changes, pholio warns you, auto-save leaves the file alone, and `:w` asks before overwriting. Syncthing `*.sync-conflict-*` files show in the sidebar but are left out of Tasks and Link resolution.
 
 ## Development
 

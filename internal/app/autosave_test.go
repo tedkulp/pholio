@@ -203,9 +203,6 @@ func TestAutosaveOffOnlySavesOnW(t *testing.T) {
 	}
 }
 
-// autosaveDelay is the idle delay auto-save waits for.
-const autosaveDelay = time.Second
-
 func TestATaskEditorSaveIntoTheOpenNoteIsSavedOnceIdle(t *testing.T) {
 	const text = "- [ ] Pay rent\n"
 	fsys := seamtest.NewMemFS(map[string]string{"/vault/a.md": text})
@@ -215,7 +212,7 @@ func TestATaskEditorSaveIntoTheOpenNoteIsSavedOnceIdle(t *testing.T) {
 	if got := onDisk(t, fsys, "/vault/a.md"); got != text {
 		t.Fatalf("disk = %q, saved before the idle delay", got)
 	}
-	_ = idle(m, clock, autosaveDelay)
+	_ = idle(m, clock, app.AutosaveDelay)
 
 	if got := onDisk(t, fsys, "/vault/a.md"); got != "- [ ] Pay rent [priority:: high]\n" {
 		t.Errorf("disk = %q, want the Task Editor's edit saved", got)
@@ -268,6 +265,24 @@ func TestLeavingInsertModeOverAChangeOnDiskDoesNotSave(t *testing.T) {
 	}
 	if got := messageLine(next.(app.Model)); !strings.HasPrefix(got, "Save changes to a.md before quitting?") {
 		t.Errorf("message = %q, want the quit question", got)
+	}
+}
+
+func TestAChangeOnDiskNotYetReportedIsNotOverwritten(t *testing.T) {
+	fsys := seamtest.NewMemFS(map[string]string{"/vault/a.md": "one\n"})
+	m, _ := autosaving(t, fsys, "/vault/a.md", "")
+
+	m = typeKeys(m, "Ahi")
+	if err := fsys.WriteFile("/vault/a.md", []byte("theirs\n")); err != nil {
+		t.Fatal(err)
+	}
+	m = press(m, esc)
+
+	if got := onDisk(t, fsys, "/vault/a.md"); got != "theirs\n" {
+		t.Errorf("disk = %q, want the change on disk kept", got)
+	}
+	if got := messageLine(m); !strings.HasPrefix(got, "File changed on disk") {
+		t.Errorf("message = %q, want the stale warning", got)
 	}
 }
 

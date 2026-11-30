@@ -25,6 +25,9 @@ func OpenPalette(p palette.Model, record func(palette.Event)) tea.Msg {
 // Task List's space does.
 func (m Model) ToggleTask(path string, line int) (Model, error) { return m.toggleTask(path, line) }
 
+// AutosaveDelay is how long auto-save waits for the buffer to be idle.
+const AutosaveDelay = autosaveDelay
+
 // AutosaveTick is the message the pending auto-save timer delivers when
 // it fires.
 func (m Model) AutosaveTick() tea.Msg { return autosaveMsg{m.auto.gen} }

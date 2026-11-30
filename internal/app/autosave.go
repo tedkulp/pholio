@@ -27,9 +27,9 @@ type autosaver struct {
 	editedAt time.Time // when the buffer last changed outside insert mode
 }
 
-// autosave runs after every message: leaving insert mode saves at once,
-// and any other change starts (or restarts) the idle timer.
-func (m Model) autosave() (Model, tea.Cmd) {
+// scheduleAutosave runs after every message: leaving insert mode saves at
+// once, and any other change starts (or restarts) the idle timer.
+func (m Model) scheduleAutosave() (Model, tea.Cmd) {
 	e := m.ed.Engine()
 	inserting := e.Mode == engine.Insert
 	left := m.auto.inserted && !inserting
@@ -41,7 +41,8 @@ func (m Model) autosave() (Model, tea.Cmd) {
 	switch {
 	case left:
 		m.auto.gen++ // anything pending is covered by this save
-		return m.autoSave(), nil
+		m, _ = m.saveQuietly(true)
+		return m, nil
 	case changed && !inserting:
 		m.auto.gen++
 		m.auto.editedAt = m.now()
@@ -55,46 +56,41 @@ func (m Model) autosave() (Model, tea.Cmd) {
 // and the buffer has been idle long enough.
 func (m Model) autosaveTick(msg autosaveMsg) Model {
 	e := m.ed.Engine()
-	if msg.gen != m.auto.gen || e.Mode == engine.Insert || m.now().Sub(m.auto.editedAt) < autosaveDelay {
+	if !m.auto.on || msg.gen != m.auto.gen || e.Mode == engine.Insert || m.now().Sub(m.auto.editedAt) < autosaveDelay {
 		return m
 	}
-	if m.file.stale { // warned already; only :w overwrites
-		return m
-	}
-	return m.autoSave()
-}
-
-// autoSave saves the buffer through save, silently, when it is dirty and
-// may be saved: never over a Note changed or deleted on disk, and a new
-// Note only once it has text.
-func (m Model) autoSave() Model {
-	if !m.ed.Engine().Dirty {
-		return m
-	}
-	if m.file.stale {
-		return m.say(staleWarning, true)
-	}
-	if !m.canAutosave() {
-		return m
-	}
-	m, _ = m.save()
+	m, _ = m.saveQuietly(false)
 	return m
 }
 
-// canAutosave reports whether auto-save may write the dirty buffer: it is
-// on, the Note has a path, has not changed or vanished on disk, and is
-// either on disk already or has text to create it with.
-func (m Model) canAutosave() bool {
-	f := m.file
-	if !m.auto.on || m.path() == "" || f.stale || f.deleted {
-		return false
+// saveQuietly saves a dirty buffer through save, with no message. It first
+// looks at the disk, so a change the watcher has not reported yet still
+// counts, and then never writes over a Note changed or deleted on disk
+// (warn repeats the warning for a changed one), nor creates a new Note
+// with no text. failed reports a write that went wrong; save says why.
+func (m Model) saveQuietly(warn bool) (_ Model, failed bool) {
+	if !m.ed.Engine().Dirty || m.path() == "" {
+		return m, false
 	}
-	return f.exists || strings.TrimSpace(m.ed.Engine().Buf.String()) != ""
+	stale := m.file.stale
+	m = m.checkDisk()
+	f := m.file
+	switch {
+	case f.stale:
+		if warn && stale { // checkDisk warns when it finds the change
+			m = m.say(staleWarning, true)
+		}
+		return m, false
+	case f.deleted, !m.ed.Engine().Dirty, !f.exists && m.blank():
+		return m, false
+	}
+	m, ok := m.save()
+	return m, !ok
 }
+
+// blank reports whether the buffer holds no text but whitespace.
+func (m Model) blank() bool { return strings.TrimSpace(m.ed.Engine().Buf.String()) == "" }
 
 // blankNew reports whether the buffer is a Note not yet on disk with no
 // text: there is nothing to lose by closing it.
-func (m Model) blankNew() bool {
-	f := m.file
-	return !f.exists && !f.deleted && strings.TrimSpace(m.ed.Engine().Buf.String()) == ""
-}
+func (m Model) blankNew() bool { return !m.file.exists && !m.file.deleted && m.blank() }

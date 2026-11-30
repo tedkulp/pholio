@@ -214,7 +214,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case autosaveMsg:
 		m = m.autosaveTick(msg)
 	}
-	m, save := m.autosave()
+	m, save := m.scheduleAutosave()
 	return m.relayout(), tea.Batch(cmd, save)
 }
 

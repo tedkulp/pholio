@@ -1,7 +1,6 @@
 package app
 
 import (
-	"errors"
 	"fmt"
 
 	tea "charm.land/bubbletea/v2"
@@ -172,15 +171,14 @@ func (m Model) unlessDirty(question string, then func(Model) (Model, tea.Cmd)) (
 	if !m.unsaved() {
 		return then(m)
 	}
-	switch {
-	case m.canAutosave():
-		m, ok := m.save()
-		if !ok {
+	if m.auto.on {
+		var failed bool
+		if m, failed = m.saveQuietly(false); failed {
 			return m, nil
 		}
-		return then(m)
-	case m.auto.on && m.blankNew(): // nothing to lose, and nothing to create
-		return then(m)
+		if !m.unsaved() || m.blankNew() { // a blank new Note has nothing to lose
+			return then(m)
+		}
 	}
 	return m.ask(fmt.Sprintf(question, m.rel(e.Path)), map[string]func(Model) (Model, tea.Cmd){
 		"y": func(m Model) (Model, tea.Cmd) {
@@ -200,11 +198,7 @@ func (m Model) save() (Model, bool) {
 	e := m.ed.Engine()
 	if err := m.file.WriteFile(m.path(), []byte(e.Buf.String())); err != nil {
 		m.file.refused = false
-		msg := "saving " + m.rel(m.path()) + ": " + err.Error()
-		if errors.Is(err, errChangedOnDisk) {
-			msg += " (:e! to reload, :w to overwrite)"
-		}
-		return m.say(msg, true), false
+		return m.say("saving "+m.rel(m.path())+": "+err.Error()+" (:e! to reload, :w to overwrite)", true), false
 	}
 	e.MarkSaved()
 	return m, true

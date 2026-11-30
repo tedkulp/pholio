@@ -32,6 +32,40 @@ func TestInsertMode(t *testing.T) {
 	})
 }
 
+// Most results are shown before esc, so "|" is the insert-mode cursor.
+func TestTaskToggle(t *testing.T) {
+	runTable(t, []tcase{
+		{"plain line", "fo|o", "i<ctrl+t>", "- [ ] fo|o"},
+		{"plain line keeps indent", "  fo|o", "i<ctrl+t>", "  - [ ] fo|o"},
+		{"empty line", "|", "i<ctrl+t>", "- [ ] |"},
+		{"whitespace-only line", "  |", "a<ctrl+t>", "  - [ ] |"},
+		{"dash bullet", "- fo|o", "i<ctrl+t>", "- [ ] fo|o"},
+		{"star bullet", "* fo|o", "i<ctrl+t>", "* [ ] fo|o"},
+		{"plus bullet", "+ fo|o", "i<ctrl+t>", "+ [ ] fo|o"},
+		{"numbered dot", "1. fo|o", "i<ctrl+t>", "1. [ ] fo|o"},
+		{"numbered paren", "1) fo|o", "i<ctrl+t>", "1) [ ] fo|o"},
+		{"open task", "- [ ] fo|o", "i<ctrl+t>", "- fo|o"},
+		{"done task", "- [x] fo|o", "i<ctrl+t>", "- fo|o"},
+		{"in-progress task", "- [/] fo|o", "i<ctrl+t>", "- fo|o"},
+		{"cancelled task", "- [-] fo|o", "i<ctrl+t>", "- fo|o"},
+		{"numbered task", "1. [x] fo|o", "i<ctrl+t>", "1. fo|o"},
+		{"nested task", "  * [ ] fo|o", "i<ctrl+t>", "  * fo|o"},
+		{"twice restores line and cursor", "- fo|o", "i<ctrl+t><ctrl+t>", "- fo|o"},
+		{"cursor stays on text", "- foo |bar", "i<ctrl+t>", "- [ ] foo |bar"},
+		{"cursor at line start", "|foo", "i<ctrl+t>", "- [ ] |foo"},
+		{"cursor in indent", " | foo", "i<ctrl+t>", "  - [ ] |foo"},
+		{"cursor in bullet", "|- foo", "i<ctrl+t>", "- [ ] |foo"},
+		{"cursor in checkbox", "- [|x] foo", "i<ctrl+t>", "- |foo"},
+		{"cursor at end", "- foo|", "a<ctrl+t>", "- [ ] foo|"},
+		{"metadata untouched", "- fo|o 📅 2026-12-01 ⏫", "i<ctrl+t>", "- [ ] fo|o 📅 2026-12-01 ⏫"},
+		{"stays in insert", "fo|o", "i<ctrl+t>x<esc>", "- [ ] fo|xo"},
+		{"undo with insert", "- fo|o", "i<ctrl+t>x<esc>u", "- fo|o"},
+		{"dot repeats", "- f|oo\n- bar", "i<ctrl+t>x<esc>j0.", "- [ ] fxoo\n- [ ] |xbar"},
+		{"normal mode does nothing", "- fo|o", "<ctrl+t>", "- fo|o"},
+		{"visual mode does nothing", "- fo|o", "v<ctrl+t><esc>", "- fo|o"},
+	})
+}
+
 func TestListContinuation(t *testing.T) {
 	runTable(t, []tcase{
 		{"enter bullet", "- a|", "a<enter>b<esc>", "- a\n- |b"},

@@ -74,6 +74,8 @@ vault = "~/notes"
 
 The editor is vim: counts, motions, `d`/`c`/`y`, `>`/`<` (one tab per level), text objects (including markdown `i*` and `i_`), visual modes (including `ctrl+v` blocks), undo/redo, `.`, `/` search, and `:w :q :wq :q! :e :e!`. There are no macros or `:s`.
 
+In insert mode, `ctrl+t` turns the line into a Task by adding an empty checkbox after its bullet or number (and a `- ` bullet if it has none), or removes the checkbox from a Task.
+
 | Key | Action | Command |
 |---|---|---|
 | `spc d` | today's Daily Note | `:today` |

@@ -4,6 +4,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- `ctrl+t` in insert mode toggles the line between a Task and a non-Task: it adds an empty checkbox after the indent and bullet or number (`foo` becomes `- [ ] foo`, `1. foo` becomes `1. [ ] foo`), or removes the checkbox from a Task of any status, keeping the bullet. The cursor stays on the same text, and `u` and `.` treat the toggle as part of the insert.
+
 ## [0.7.0] - 2026-10-20
 
 ### Added

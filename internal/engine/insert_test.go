@@ -59,6 +59,8 @@ func TestListContinuationOff(t *testing.T) {
 	for _, c := range []tcase{
 		{"enter keeps indent only", "  - a|", "a<enter>b<esc>", "  - a\n  |b"},
 		{"o keeps indent only", "|1. a", "ob<esc>", "1. a\n|b"},
+		{"tab inserts literal tab", "- it|em", "i<tab><esc>", "- it|\tem"},
+		{"shift+tab does nothing", "\t- it|em", "i<shift+tab>X<esc>", "\t- it|Xem"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			e := load(c.in)
@@ -69,6 +71,27 @@ func TestListContinuationOff(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestInsertListIndent(t *testing.T) {
+	runTable(t, []tcase{
+		{"tab indents item", "- it|em", "i<tab>X<esc>", "\t- it|Xem"},
+		{"tab cursor before marker", "|- item", "i<tab>X<esc>", "\t|X- item"},
+		{"tab indents numbered", "1. a|", "a<tab>b<esc>", "\t1. a|b"},
+		{"tab indents task", "- [ ] t|", "a<tab><esc>", "\t- [ ] |t"},
+		{"tab twice", "- a|", "a<tab><tab>b<esc>", "\t\t- a|b"},
+		{"shift+tab outdents task", "\t- [ ] ta|sk", "i<shift+tab>X<esc>", "- [ ] ta|Xsk"},
+		{"shift+tab outdents spaces", "    1. it|em", "i<shift+tab>X<esc>", "1. it|Xem"},
+		{"shift+tab six spaces", "      - a|", "a<shift+tab>b<esc>", "  - a|b"},
+		{"shift+tab no indent", "- it|em", "i<shift+tab>X<esc>", "- it|Xem"},
+		{"shift+tab clamps cursor", "  |  - a", "i<shift+tab>X<esc>", "|X- a"},
+		{"shift+tab clamps to text", " |     - a", "i<shift+tab>X<esc>", "  |X- a"},
+		{"tab plain text", "plain| text", "i<tab><esc>", "plain|\t text"},
+		{"shift+tab plain text", "\tpl|ain", "i<shift+tab>X<esc>", "\tpl|Xain"},
+		{"undo tab indent", "- it|em", "i<tab><esc>u", "- it|em"},
+		{"dot repeats tab indent", "- a|", "a<tab><esc>.", "\t\t- |a"},
+		{"tab indent then type is one change", "- a|", "a<tab>b<esc>u", "- |a"},
+	})
 }
 
 func TestPasteInInsertMode(t *testing.T) {

@@ -45,7 +45,8 @@ type Engine struct {
 	// Quit is set by :q, :wq and :q!. The host closes the editor.
 	Quit bool
 
-	// ListContinuation makes enter and o continue list items and Tasks.
+	// ListContinuation makes enter and o continue list items and Tasks, and
+	// tab and shift+tab in insert mode indent and outdent them.
 	ListContinuation bool
 
 	// PageLines is the viewport height, set by the host so that

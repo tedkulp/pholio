@@ -61,7 +61,7 @@ func (e *Engine) insertKey(k string) {
 			e.del(e.Cur, p)
 		}
 	case "ctrl+t":
-		e.toggleTask()
+		e.toggleCheckbox()
 	case "ctrl+w":
 		p := e.Cur
 		back := func() int { return class(runeAt(line, prevG(line, p.Col)), false) }
@@ -113,11 +113,14 @@ func (e *Engine) insertTab(line string, right bool) {
 		}
 		return
 	}
-	e.Cur.Col += e.shiftLine(e.Cur.Line, right)
-	if e.Cur.Col < 0 {
+	inIndent := e.Cur.Col < firstNonBlank(line)
+	d := e.shiftLine(e.Cur.Line, right)
+	if d < 0 && inIndent {
 		// The outdent took whitespace the cursor was in.
 		e.Cur.Col = firstNonBlank(e.line(e.Cur.Line))
+		return
 	}
+	e.Cur.Col += d
 }
 
 // insertEnter splits the line, continuing a list item. Enter on an empty

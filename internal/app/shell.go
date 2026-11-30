@@ -143,6 +143,7 @@ func (m Model) switchTo(path string) (Model, bool) {
 	}
 	m.file, m.confirming, m.quitAfterWrite = file, false, false
 	m.ed = m.newEditor(e)
+	m.auto.gen++ // a pending idle save was for the Note being left
 	m.indexedVer = e.Buf.Version()
 	m.recent = remember(m.recent, path)
 	m.side = m.side.Reveal(path)

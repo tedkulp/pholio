@@ -74,7 +74,7 @@ vault = "~/notes"
 
 The editor is vim: counts, motions, `d`/`c`/`y`, `>`/`<` (one tab per level), text objects (including markdown `i*` and `i_`), visual modes (including `ctrl+v` blocks), undo/redo, `.`, `/` search, and `:w :q :wq :q! :e :e!`. There are no macros or `:s`. The open Note is auto-saved (see `autosave` under [Configuration](#configuration)), so `:w` is rarely needed.
 
-In insert mode, `ctrl+t` adds an empty checkbox after the line's bullet or number (and a `- ` bullet if it has none), or removes the checkbox it has.
+In Insert mode, `ctrl+t` adds an empty checkbox after the line's bullet or number (and a `- ` bullet if it has none), or removes the checkbox it has.
 
 | Key | Action | Command |
 |---|---|---|
@@ -172,7 +172,7 @@ Every key has a default, so no config file is needed. pholio never writes to the
 | `wrap` | `true` | soft word-wrap; `false` scrolls sideways |
 | `conceal` | `true` | hide `[[ ]]`, `**`, `~~`, backticks and link URLs off the cursor line |
 | `open_daily_on_startup` | `true` | |
-| `autosave` | `true` | save the open Note on leaving insert mode, and after other edits once idle for a second; never over a Note changed or deleted outside pholio. `false` saves only on `:w` |
+| `autosave` | `true` | save the open Note on leaving Insert mode, and after other edits once idle for a second; never over a Note changed or deleted outside pholio. `false` saves only on `:w` |
 | `[[calendars]]` | | ICS feeds of Meetings: `name`, `url` and optional `color` (see [Meetings](#meetings)) |
 
 **Vault config**, `<vault>/.pholio/config.toml` (these keys can also go in the user config; the Vault file wins):

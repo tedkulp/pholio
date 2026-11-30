@@ -346,3 +346,19 @@ func TestSwitchingAndQuittingSaveWithoutAsking(t *testing.T) {
 		t.Errorf("b.md = %q, want it saved before quitting", got)
 	}
 }
+
+func TestSwitchingNotesCancelsThePendingIdleSave(t *testing.T) {
+	fsys := seamtest.NewMemFS(map[string]string{"/vault/a.md": "one\ntwo\n", "/vault/b.md": "b\n"})
+	m, _ := autosaving(t, fsys, "/vault/a.md", "")
+
+	m = typeKeys(m, "dd")
+	pending := m.AutosaveTick() // a.md's idle timer
+	m = ex(m, "new b")
+	if m.Path() != "/vault/b.md" {
+		t.Fatalf("open Note = %s, message %q", m.Path(), messageLine(m))
+	}
+
+	if m.AutosaveTick() == pending {
+		t.Error("the switch left a.md's idle timer able to save b.md")
+	}
+}

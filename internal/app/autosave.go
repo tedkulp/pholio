@@ -32,14 +32,14 @@ type autosaver struct {
 func (m Model) scheduleAutosave() (Model, tea.Cmd) {
 	e := m.ed.Engine()
 	inserting := e.Mode == engine.Insert
-	left := m.auto.inserted && !inserting
+	leftInsert := m.auto.inserted && !inserting
 	changed := e.Buf.Version() != m.auto.ver
 	m.auto.inserted, m.auto.ver = inserting, e.Buf.Version()
 	if !m.auto.on || !e.Dirty {
 		return m, nil
 	}
 	switch {
-	case left:
+	case leftInsert:
 		m.auto.gen++ // anything pending is covered by this save
 		m, _ = m.saveQuietly(true)
 		return m, nil
@@ -53,7 +53,10 @@ func (m Model) scheduleAutosave() (Model, tea.Cmd) {
 }
 
 // autosaveTick saves once the edit the timer is for is still the last one
-// and the buffer has been idle long enough.
+// and the buffer has been idle long enough. The gen check alone keeps a
+// superseded timer from saving; the clock check holds the idle delay to
+// m.now() rather than to tea.Tick's real timer, so it is what the tests
+// (on a fake Clock, delivering ticks by hand) prove no save comes early.
 func (m Model) autosaveTick(msg autosaveMsg) Model {
 	e := m.ed.Engine()
 	if !m.auto.on || msg.gen != m.auto.gen || e.Mode == engine.Insert || m.now().Sub(m.auto.editedAt) < autosaveDelay {
@@ -81,7 +84,7 @@ func (m Model) saveQuietly(warn bool) (_ Model, failed bool) {
 			m = m.say(staleWarning, true)
 		}
 		return m, false
-	case f.deleted, !m.ed.Engine().Dirty, !f.exists && m.blank():
+	case f.deleted, !m.ed.Engine().Dirty, m.blankNew():
 		return m, false
 	}
 	m, ok := m.save()

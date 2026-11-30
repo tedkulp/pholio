@@ -1,10 +1,10 @@
 package engine
 
-// toggleTask adds an empty checkbox to the cursor line after its indent and
+// toggleCheckbox adds an empty checkbox to the cursor line after its indent and
 // list marker (adding "- " when it has none), or removes the checkbox it
 // has. The cursor stays on the same text; a cursor inside the prefix ends
 // at the end of the new prefix.
-func (e *Engine) toggleTask() {
+func (e *Engine) toggleCheckbox() {
 	line := e.line(e.Cur.Line)
 	// [at, oldEnd) is replaced by insert; oldEnd is also where the old
 	// prefix ends.

@@ -33,7 +33,7 @@ func TestInsertMode(t *testing.T) {
 }
 
 // Most results are shown before esc, so "|" is the insert-mode cursor.
-func TestTaskToggle(t *testing.T) {
+func TestCheckboxToggle(t *testing.T) {
 	runTable(t, []tcase{
 		{"plain line", "fo|o", "i<ctrl+t>", "- [ ] fo|o"},
 		{"plain line keeps indent", "  fo|o", "i<ctrl+t>", "  - [ ] fo|o"},
@@ -120,12 +120,24 @@ func TestInsertListIndent(t *testing.T) {
 		{"shift+tab no indent", "- it|em", "i<shift+tab>X<esc>", "- it|Xem"},
 		{"shift+tab clamps cursor", "  |  - a", "i<shift+tab>X<esc>", "|X- a"},
 		{"shift+tab clamps to text", " |     - a", "i<shift+tab>X<esc>", "  |X- a"},
+		{"shift+tab cursor in kept indent goes to text", "    |  - a", "i<shift+tab>X<esc>", "  |X- a"},
 		{"tab plain text", "plain| text", "i<tab><esc>", "plain|\t text"},
 		{"shift+tab plain text", "\tpl|ain", "i<shift+tab>X<esc>", "\tpl|Xain"},
 		{"undo tab indent", "- it|em", "i<tab><esc>u", "- it|em"},
 		{"dot repeats tab indent", "- a|", "a<tab><esc>.", "\t\t- |a"},
 		{"tab indent then type is one change", "- a|", "a<tab>b<esc>u", "- |a"},
 	})
+}
+
+// shift+tab on an unindented item changes nothing, so it leaves no undo
+// step, does not dirty the buffer and does not bump its version.
+func TestShiftTabWithNoIndentIsNotAnEdit(t *testing.T) {
+	e := load("- it|em")
+	ver := e.Buf.Version()
+	feed(e, "i<shift+tab><esc>")
+	if e.Dirty || e.Buf.Version() != ver || len(e.undo) != 0 {
+		t.Errorf("dirty %v, version changed %v, %d undo steps; want none", e.Dirty, e.Buf.Version() != ver, len(e.undo))
+	}
 }
 
 func TestPasteInInsertMode(t *testing.T) {

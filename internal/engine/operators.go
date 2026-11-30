@@ -61,18 +61,29 @@ func (e *Engine) applyOp(p parsed) {
 // leading spaces. The cursor goes to the first non-blank of line a.
 func (e *Engine) shift(a, z int, right bool) {
 	for i := a; i <= z; i++ {
-		l := e.line(i)
-		switch {
-		case right && !isBlankLine(l):
-			e.ins(Pos{i, 0}, "\t")
-		case !right && strings.HasPrefix(l, "\t"):
-			e.del(Pos{i, 0}, Pos{i, 1})
-		case !right:
-			n := len(l) - len(strings.TrimLeft(l, " "))
-			e.del(Pos{i, 0}, Pos{i, min(n, TabStop)})
-		}
+		e.shiftLine(i, right)
 	}
 	e.Cur = Pos{a, firstNonBlank(e.line(a))}
+}
+
+// shiftLine indents or outdents line i by one level, by shift's rule, and
+// returns how many bytes it added (negative when it removed some). It only
+// edits the start of the line.
+func (e *Engine) shiftLine(i int, right bool) int {
+	l := e.line(i)
+	switch {
+	case right && !isBlankLine(l):
+		e.ins(Pos{i, 0}, "\t")
+		return 1
+	case !right && strings.HasPrefix(l, "\t"):
+		e.del(Pos{i, 0}, Pos{i, 1})
+		return -1
+	case !right:
+		n := min(len(l)-len(strings.TrimLeft(l, " ")), TabStop)
+		e.del(Pos{i, 0}, Pos{i, n})
+		return -n
+	}
+	return 0
 }
 
 // wordEndStop is the target of a single e, except that it does not move when

@@ -60,6 +60,8 @@ func (e *Engine) insertKey(k string) {
 		if p, ok := e.next(e.Cur); ok {
 			e.del(e.Cur, p)
 		}
+	case "ctrl+t":
+		e.toggleTask()
 	case "ctrl+w":
 		p := e.Cur
 		back := func() int { return class(runeAt(line, prevG(line, p.Col)), false) }
@@ -81,8 +83,8 @@ func (e *Engine) insertKey(k string) {
 		}
 		e.del(p, e.Cur)
 		e.Cur = p
-	case "tab":
-		e.Cur = e.ins(e.Cur, "\t")
+	case "tab", "shift+tab":
+		e.insertTab(line, k == "tab")
 	case "left":
 		e.Cur.Col = prevG(line, e.Cur.Col)
 	case "right":
@@ -98,6 +100,23 @@ func (e *Engine) insertKey(k string) {
 		if isText(k) {
 			e.Cur = e.ins(e.Cur, k)
 		}
+	}
+}
+
+// insertTab indents (tab) or outdents (shift+tab) a list item by one level,
+// keeping the cursor on its character. Elsewhere tab inserts a literal tab
+// and shift+tab does nothing.
+func (e *Engine) insertTab(line string, right bool) {
+	if !e.ListContinuation || !listRe.MatchString(line) {
+		if right {
+			e.Cur = e.ins(e.Cur, "\t")
+		}
+		return
+	}
+	e.Cur.Col += e.shiftLine(e.Cur.Line, right)
+	if e.Cur.Col < 0 {
+		// The outdent took whitespace the cursor was in.
+		e.Cur.Col = firstNonBlank(e.line(e.Cur.Line))
 	}
 }
 

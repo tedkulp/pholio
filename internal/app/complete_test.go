@@ -74,6 +74,26 @@ func TestPopupMatchesTitlesAndMovesWithArrows(t *testing.T) {
 	}
 }
 
+func TestTabIndentsAListItemUnlessThePopupIsOpen(t *testing.T) {
+	m, _ := linked(t, "index.md")
+	last := func(m app.Model) string {
+		lines := strings.Split(m.Text(), "\n")
+		return lines[len(lines)-2]
+	}
+	m = press(typeKeys(newLine(m), "- a"), tab)
+	if got := last(m); got != "\t- a" {
+		t.Fatalf("after tab, line = %q, want an indented item", got)
+	}
+	m = press(m, tea.KeyPressMsg{Code: tea.KeyTab, Mod: tea.ModShift})
+	if got := last(m); got != "- a" {
+		t.Fatalf("after shift+tab, line = %q, want - a", got)
+	}
+	m = press(typeKeys(m, " [[gam"), tab)
+	if got := last(m); got != "- a [[gamma]]" {
+		t.Errorf("tab in the popup: line = %q, want the link accepted", got)
+	}
+}
+
 func TestEscClosesThePopupAndStaysInInsertMode(t *testing.T) {
 	m, _ := linked(t, "index.md")
 	m = typeKeys(newLine(m), "[[al")

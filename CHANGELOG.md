@@ -4,6 +4,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- In Insert mode, `tab` indents a list item (bullet, numbered or Task) by one level and `shift+tab` outdents it, by the same rule as `>>` and `<<`, wherever the cursor is on the line. The cursor stays on its character, and numbers don't change. On other lines `tab` still inserts a tab and `shift+tab` does nothing.
+
 ## [0.7.0] - 2026-10-20
 
 ### Added

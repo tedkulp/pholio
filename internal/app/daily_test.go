@@ -293,7 +293,7 @@ func TestSpcShiftDJumpsToATypedDate(t *testing.T) {
 
 func TestDailyOverADirtyBufferAsksAndCancelCreatesNothing(t *testing.T) {
 	vault, d := dailyVault(t)
-	m := start(t, vault, d, filepath.Join(vault, "README.md"), monday)
+	m := start(t, vault, d, filepath.Join(vault, "README.md"), monday).WithoutAutosave()
 	m = typeKeys(m, "x")
 
 	m = ex(m, "daily tomorrow")

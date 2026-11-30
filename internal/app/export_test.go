@@ -25,6 +25,13 @@ func OpenPalette(p palette.Model, record func(palette.Event)) tea.Msg {
 // Task List's space does.
 func (m Model) ToggleTask(path string, line int) (Model, error) { return m.toggleTask(path, line) }
 
+// AutosaveDelay is how long auto-save waits for the buffer to be idle.
+const AutosaveDelay = autosaveDelay
+
+// AutosaveTick is the message the pending auto-save timer delivers when
+// it fires.
+func (m Model) AutosaveTick() tea.Msg { return autosaveMsg{m.auto.gen} }
+
 // Path is the open Note's path.
 func (m Model) Path() string { return m.path() }
 
@@ -103,4 +110,11 @@ func (m Model) FormValues() []string {
 // FormInvalid reports whether row i of the open form is marked refused.
 func (m Model) FormInvalid(i int) bool {
 	return m.overlay != nil && m.overlay.form != nil && m.overlay.form.Invalid(i)
+}
+
+// WithoutAutosave turns auto-save off, as autosave = false does, for tests
+// of the explicit-save behaviour.
+func (m Model) WithoutAutosave() Model {
+	m.auto.on = false
+	return m
 }

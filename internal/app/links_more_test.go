@@ -227,6 +227,7 @@ func TestOpeningFromTheSidebarIsRecorded(t *testing.T) {
 
 func TestJumpBackAsksAboutADirtyBuffer(t *testing.T) {
 	m, v := linked(t, "index.md")
+	m = m.WithoutAutosave()
 	m = press(search(m, "alpha]]"), enter)
 	m = press(typeKeys(m, "ihi"), esc)
 	m = press(m, ctrlO)
@@ -250,6 +251,7 @@ func TestJumpBackAsksAboutADirtyBuffer(t *testing.T) {
 
 func TestOpenBufferEditsReachTheIndex(t *testing.T) {
 	m, v := linked(t, "index.md")
+	m = m.WithoutAutosave()
 	m = typeKeys(m, "Go")
 	var cmd tea.Cmd
 	for _, r := range "[[zeta]]" {

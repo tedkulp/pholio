@@ -3,6 +3,7 @@ package app_test
 import (
 	"bytes"
 	"io"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -84,6 +85,7 @@ func TestSmokeTypingEditsTheNote(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	m = m.WithoutAutosave()
 	tm := teatest.NewTestModel(t, m,
 		teatest.WithInitialTermSize(smokeW, smokeH),
 		teatest.WithProgramOptions(tea.WithColorProfile(colorprofile.Ascii)),
@@ -112,4 +114,36 @@ func TestSmokeTypingEditsTheNote(t *testing.T) {
 	if got := final.Text(); !strings.HasPrefix(got, "Hello Welcome to the basic Vault") {
 		t.Fatalf("buffer starts %q, want the edit applied", strings.SplitN(got, "\n", 2)[0])
 	}
+}
+
+func TestSmokeANormalModeEditIsAutoSavedOnceIdle(t *testing.T) {
+	vault := testutil.CopyVault(t, "basic")
+	path := filepath.Join(vault, "README.md")
+	m, err := app.New(app.Deps{FS: seam.OSFS{}, Clock: seam.SystemClock{}}, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tm := teatest.NewTestModel(t, m,
+		teatest.WithInitialTermSize(smokeW, smokeH),
+		teatest.WithProgramOptions(tea.WithColorProfile(colorprofile.Ascii)),
+	)
+
+	tm.Type("dd")
+	deadline := time.Now().Add(3 * time.Second)
+	for {
+		data, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.HasPrefix(string(data), "# Welcome") {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("the edit was not saved within 3s")
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+
+	tm.Send(tea.KeyPressMsg{Code: 'q', Mod: tea.ModCtrl}) // saved: quits without asking
+	tm.WaitFinished(t, teatest.WithFinalTimeout(3*time.Second))
 }

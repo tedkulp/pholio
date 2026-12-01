@@ -143,6 +143,7 @@ func (m Model) switchTo(path string) (Model, bool) {
 	}
 	m.file, m.confirming, m.quitAfterWrite = file, false, false
 	m.ed = m.newEditor(e)
+	m.auto.gen++ // a pending idle save was for the Note being left
 	m.indexedVer = e.Buf.Version()
 	m.recent = remember(m.recent, path)
 	m.side = m.side.Reveal(path)
@@ -161,13 +162,24 @@ func (m Model) requestQuit() (Model, tea.Cmd) {
 // or its file was deleted on disk.
 func (m Model) unsaved() bool { return m.ed.Engine().Dirty || m.file.deleted }
 
-// unlessDirty runs then now when the buffer is saved. Otherwise it asks
-// question (with %s for the Note): y saves and runs then, n runs then
-// without saving, esc cancels.
+// unlessDirty runs then now when the buffer is saved. With auto-save on,
+// a dirty buffer that may be saved is saved first (and a blank new Note
+// left unwritten) without asking. Otherwise it asks question (with %s for
+// the Note): y saves and runs then, n runs then without saving, esc
+// cancels.
 func (m Model) unlessDirty(question string, then func(Model) (Model, tea.Cmd)) (Model, tea.Cmd) {
 	e := m.ed.Engine()
 	if !m.unsaved() {
 		return then(m)
+	}
+	if m.auto.on {
+		var failed bool
+		if m, failed = m.saveQuietly(false); failed {
+			return m, nil
+		}
+		if !m.unsaved() || m.blankNew() { // a blank new Note has nothing to lose
+			return then(m)
+		}
 	}
 	return m.ask(fmt.Sprintf(question, m.rel(e.Path)), map[string]func(Model) (Model, tea.Cmd){
 		"y": func(m Model) (Model, tea.Cmd) {

@@ -24,6 +24,7 @@ func defaults() config.Config {
 		Wrap:               true,
 		Conceal:            true,
 		OpenDailyOnStartup: true,
+		Autosave:           true,
 		DayStartsAt:        0,
 		DailyFolder:        "daily",
 		DailyTemplate:      "templates/daily.md",
@@ -58,9 +59,10 @@ func TestLoad(t *testing.T) {
 	}{
 		{
 			name: "user keys",
-			user: "vault = \"/notes\"\ntheme = \"light\"\nmouse = false\nwrap = false\nconceal = false\nopen_daily_on_startup = false\n",
+			user: "vault = \"/notes\"\ntheme = \"light\"\nmouse = false\nwrap = false\nconceal = false\nopen_daily_on_startup = false\nautosave = false\n",
 			want: func(c *config.Config) {
 				c.Vault, c.Theme, c.Mouse, c.Wrap, c.Conceal, c.OpenDailyOnStartup = "/notes", "light", false, false, false, false
+				c.Autosave = false
 			},
 		},
 		{
@@ -107,6 +109,11 @@ meetings_heading = "### Calls"
 			name:     "user-only key in vault file is unknown",
 			vault:    "theme = \"light\"\n",
 			problems: []string{vaultPath + `: unknown key "theme"`},
+		},
+		{
+			name:     "autosave in vault file is unknown",
+			vault:    "autosave = false\n",
+			problems: []string{vaultPath + `: unknown key "autosave"`},
 		},
 		{
 			name:     "unknown table",

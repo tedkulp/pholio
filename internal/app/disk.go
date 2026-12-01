@@ -21,6 +21,9 @@ var errChangedOnDisk = errors.New("changed on disk")
 
 const overwritePrompt = "Changed on disk. Overwrite? y/N"
 
+// staleWarning is shown when the Note changes on disk under a dirty buffer.
+const staleWarning = "File changed on disk: :e! to reload, :w to overwrite"
+
 // noteFile is the open Note's file. The engine reads and writes the Note
 // through it (it satisfies the engine's FS), so it knows what is on disk:
 // the hash of the contents pholio last read or wrote. A change on disk is
@@ -154,7 +157,7 @@ func (m Model) checkDisk() Model {
 	}
 	if !f.stale {
 		f.stale, f.deleted = true, false
-		m.message, m.problem = "File changed on disk: :e! to reload, :w to overwrite", true
+		m.message, m.problem = staleWarning, true
 	}
 	return m
 }

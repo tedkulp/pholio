@@ -76,7 +76,7 @@ homebrew_casks:
       post:
         # The binary is not signed or notarized, so strip the quarantine
         # attribute Gatekeeper adds to downloaded artifacts.
-        install: |
-          if OS.mac?
-            system_command "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "#{staged_path}/pholio"]
+        install_steps: |
+          on_macos do
+            run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/pholio"]
           end

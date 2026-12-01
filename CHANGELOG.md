@@ -4,6 +4,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- In Insert mode, `tab` indents a list item (bullet, numbered or Task) by one level and `shift+tab` outdents it, by the same rule as `>>` and `<<`, wherever the cursor is on the line. The cursor stays on its character, and numbers don't change. On other lines `tab` still inserts a tab and `shift+tab` does nothing.
+- `ctrl+t` in Insert mode toggles a checkbox on the line: it adds an empty checkbox after the indent and bullet or number (`foo` becomes `- [ ] foo`, `1. foo` becomes `1. [ ] foo`), or removes the checkbox whatever its status, keeping the bullet. The cursor stays on the same text, and `u` and `.` treat the toggle as part of the insert.
+- Auto-save, on by default. Leaving Insert mode saves the open Note, and any other change (`dd`, `p`, `u`, a Task Editor save) saves it once the buffer has been idle for a second. Switching Notes or quitting saves without asking. Auto-save is silent, never writes over a Note changed or deleted outside pholio (the warning stays, and only `:w` overwrites), and creates a new Note's file only once it has text. Set `autosave = false` in the user config to save only on `:w`, as before.
+
 ## [0.7.0] - 2026-10-20
 
 ### Added

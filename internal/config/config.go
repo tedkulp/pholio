@@ -39,6 +39,9 @@ type Config struct {
 	Wrap               bool
 	Conceal            bool
 	OpenDailyOnStartup bool
+	// Autosave saves the open Note on leaving insert mode and after other
+	// edits once idle.
+	Autosave bool
 	// Calendars are the [[calendars]] feeds Meetings come from. User
 	// config only: feed URLs are secrets.
 	Calendars []Calendar
@@ -88,6 +91,7 @@ func Default() Config {
 		Wrap:               true,
 		Conceal:            true,
 		OpenDailyOnStartup: true,
+		Autosave:           true,
 		DailyFolder:        "daily",
 		DailyTemplate:      "templates/daily.md",
 		ZettelFolder:       "zettel",
@@ -151,6 +155,7 @@ var userKeys = map[string]setter{
 	"wrap":                  boolean(func(c *Config) *bool { return &c.Wrap }),
 	"conceal":               boolean(func(c *Config) *bool { return &c.Conceal }),
 	"open_daily_on_startup": boolean(func(c *Config) *bool { return &c.OpenDailyOnStartup }),
+	"autosave":              boolean(func(c *Config) *bool { return &c.Autosave }),
 }
 
 var vaultKeys = map[string]setter{

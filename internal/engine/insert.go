@@ -60,6 +60,8 @@ func (e *Engine) insertKey(k string) {
 		if p, ok := e.next(e.Cur); ok {
 			e.del(e.Cur, p)
 		}
+	case "ctrl+t":
+		e.toggleCheckbox()
 	case "ctrl+w":
 		p := e.Cur
 		back := func() int { return class(runeAt(line, prevG(line, p.Col)), false) }
@@ -81,8 +83,8 @@ func (e *Engine) insertKey(k string) {
 		}
 		e.del(p, e.Cur)
 		e.Cur = p
-	case "tab":
-		e.Cur = e.ins(e.Cur, "\t")
+	case "tab", "shift+tab":
+		e.insertTab(line, k == "tab")
 	case "left":
 		e.Cur.Col = prevG(line, e.Cur.Col)
 	case "right":
@@ -99,6 +101,26 @@ func (e *Engine) insertKey(k string) {
 			e.Cur = e.ins(e.Cur, k)
 		}
 	}
+}
+
+// insertTab indents (tab) or outdents (shift+tab) a list item by one level,
+// keeping the cursor on its character. Elsewhere tab inserts a literal tab
+// and shift+tab does nothing.
+func (e *Engine) insertTab(line string, right bool) {
+	if !e.ListContinuation || !listRe.MatchString(line) {
+		if right {
+			e.Cur = e.ins(e.Cur, "\t")
+		}
+		return
+	}
+	inIndent := e.Cur.Col < firstNonBlank(line)
+	d := e.shiftLine(e.Cur.Line, right)
+	if d < 0 && inIndent {
+		// The outdent took whitespace the cursor was in.
+		e.Cur.Col = firstNonBlank(e.line(e.Cur.Line))
+		return
+	}
+	e.Cur.Col += d
 }
 
 // insertEnter splits the line, continuing a list item. Enter on an empty

@@ -115,7 +115,7 @@ func TestOpeningANoteOverADirtyBufferAsks(t *testing.T) {
 	open := func(t *testing.T, answer string) (app.Model, map[string]string) {
 		t.Helper()
 		fsys := shellVault()
-		m := shell(t, fsys, "/vault/a.md")
+		m := shell(t, fsys, "/vault/a.md").WithoutAutosave()
 		m = keys(typeKeys(m, "dd"), ctrlH)
 		m = typeKeys(m, "G")
 		m = keys(typeKeys(m, "k"), enter) // Beta
@@ -181,7 +181,7 @@ func TestOpeningTheOpenNoteKeepsItsBuffer(t *testing.T) {
 
 func TestCtrlQOnADirtyBufferAsks(t *testing.T) {
 	fsys := shellVault()
-	m := typeKeys(shell(t, fsys, "/vault/a.md"), "dd")
+	m := typeKeys(shell(t, fsys, "/vault/a.md").WithoutAutosave(), "dd")
 
 	next, cmd := m.Update(ctrlQ)
 	if cmd != nil {
@@ -210,7 +210,7 @@ func quits(cmd tea.Cmd) bool {
 }
 
 func TestColonQ(t *testing.T) {
-	m := shell(t, shellVault(), "/vault/a.md")
+	m := shell(t, shellVault(), "/vault/a.md").WithoutAutosave()
 	_, cmd := typeKeys(m, ":q").Update(enter)
 	if !quits(cmd) {
 		t.Error(":q on a clean buffer did not quit")

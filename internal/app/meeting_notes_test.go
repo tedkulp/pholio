@@ -258,6 +258,7 @@ func TestTheBackLinkReachesADirtyOpenDailyNote(t *testing.T) {
 	} {
 		t.Run(tc.answer, func(t *testing.T) {
 			m, fsys := meetingNotesVault(t, map[string]string{reviewDaily: "## Meetings\n"})
+			m = m.WithoutAutosave()
 			m = press(typeKeys(ex(m, "e "+reviewDaily), "omine"), esc)
 
 			m = press(openMeetings(t, m), enter)
@@ -290,6 +291,7 @@ func TestAMeetingNoteInASubfolderIsFound(t *testing.T) {
 
 func TestANoteAppearingWhileAskedIsNotOverwritten(t *testing.T) {
 	m, fsys := meetingNotesVault(t, nil)
+	m = m.WithoutAutosave()
 	m = press(typeKeys(m, "omine"), esc)
 
 	m = press(openMeetings(t, m), enter) // asks to save a.md first
